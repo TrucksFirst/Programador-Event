@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pollito Pio VTC | Programador de Convoys</title>
+<style>
+:root{--yellow:#ffd21a;--black:#101114;--panel:#191b20;--muted:#aeb3bd;--line:#343840;--white:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;background:#0d0e11;color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,#0b0c0f,#1b1d22 55%,#111216)}
+body.theme1:before{background:linear-gradient(120deg,rgba(4,8,15,.94),rgba(12,23,39,.82)),radial-gradient(ellipse at 80% 15%,#395c7a,transparent 55%),linear-gradient(145deg,#101827,#080a10)}
+body.theme2:before{background:linear-gradient(120deg,rgba(10,10,10,.94),rgba(35,25,9,.85)),radial-gradient(ellipse at 75% 20%,#b47b22,transparent 50%),linear-gradient(145deg,#242018,#090909)}
+body.theme3:before{background:linear-gradient(120deg,rgba(5,12,14,.94),rgba(7,28,31,.86)),radial-gradient(ellipse at 75% 20%,#277a7b,transparent 50%),linear-gradient(145deg,#102426,#070b0d)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff18;background:#090a0dcc;backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:12px;background:var(--yellow);color:#111;display:grid;place-items:center;font-size:25px;font-weight:900}.brand strong{display:block;letter-spacing:.7px}.brand small{color:var(--muted)}
+header button,.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--yellow);color:#141414}button.secondary{background:#30343c;color:#fff;border:1px solid #454a54}button.danger{background:#692c30;color:#fff}
+main{max-width:1180px;margin:30px auto;padding:0 18px 50px}.hero{padding:30px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(110deg,#111318df,#17191fba);box-shadow:0 18px 55px #0005;margin-bottom:22px}.eyebrow{color:var(--yellow);font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{margin:9px 0;font-size:clamp(25px,4vw,39px)}.hero p{margin:0;color:#c2c6ce;line-height:1.55}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#24272e;color:#ddd;border:1px solid #3b4049;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700}.tab.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.panel{background:#17191fef;border:1px solid #ffffff1c;border-radius:16px;padding:22px;box-shadow:0 12px 35px #0004}.panel h2{margin:0 0 17px;font-size:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;color:#d5d8de;font-weight:700}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #414650;background:#0f1116;color:#f7f7f7;border-radius:9px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 2px #ffd21a20}textarea{min-height:78px;resize:vertical}.hint{color:var(--muted);font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.theme{min-height:90px;border:2px solid #414650;border-radius:11px;cursor:pointer;padding:12px;text-align:left;color:white;font-weight:800;display:flex;align-items:end}.theme.selected{border-color:var(--yellow);box-shadow:0 0 0 2px #ffd21a33}.theme span{font-size:12px;color:#fff}.t1{background:linear-gradient(135deg,#172a43,#080d16 70%)}.t2{background:linear-gradient(135deg,#72501c,#18130b 75%)}.t3{background:linear-gradient(135deg,#1e6667,#071719 75%)}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:18px;align-items:start}.preview-side{position:sticky;top:92px}.preview-side .output{min-height:360px}.output{white-space:pre-wrap;background:#0d0f13;border:1px solid #3a3e47;border-radius:11px;padding:17px;line-height:1.55;color:#f2f2f2;min-height:240px;font-family:Arial,sans-serif;overflow-wrap:anywhere}.event-list{display:grid;gap:12px}.event{border:1px solid #353a43;background:#111318;border-radius:12px;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}.event h3{margin:0 0 5px;font-size:16px}.event p{margin:0;color:#adb3bd;font-size:13px}.hidden{display:none!important}.auth-wrap{max-width:440px;margin:7vh auto}.auth-wrap .panel{padding:28px}.notice{padding:11px 13px;border-radius:8px;background:#3b3215;color:#ffe58a;font-size:13px;line-height:1.45;margin:12px 0}.success{color:#9be6ac}.error{color:#ff9b9b}.footer{text-align:center;color:#747b86;font-size:12px;margin-top:22px}
+@media(max-width:850px){.editor-layout{grid-template-columns:1fr}.preview-side{position:static}.preview-side .output{min-height:260px}}
+.vtc-logo{width:58px;height:58px;object-fit:contain;border-radius:12px;background:#fff;padding:5px;border:2px solid #ffd21a;display:none}
+.brand-logo{width:43px;height:43px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;display:none}
+.import-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.import-status{font-size:12px;color:#bfc5ce;margin-top:7px;min-height:16px}
+.event-vtc-logo{width:92px;height:92px;object-fit:contain;border-radius:14px;background:#fff;padding:7px;border:2px solid #ffd21a}
+.preview-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;background:#1a1c21;border:1px solid #393e47;border-radius:10px}
+.preview-brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}
+.preview-brand strong{display:block;color:#ffd21a}
+.splash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:radial-gradient(circle at 50% 42%,#30280d 0,#111216 48%,#07080a 100%);transition:opacity .45s ease,visibility .45s ease}
+.splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.splash-chick{font-size:clamp(76px,15vw,120px);filter:drop-shadow(0 0 22px #ffd21a88);animation:chickHop .65s ease-in-out infinite alternate}
+.splash-ring{width:150px;height:5px;background:#343434;border-radius:20px;overflow:hidden}
+.splash-ring:after{content:"";display:block;height:100%;width:38%;background:var(--yellow);border-radius:20px;animation:loadingBar 1s ease-in-out infinite}
+.splash-title{font-weight:900;letter-spacing:2px;color:var(--yellow);font-size:14px}
+.splash-sub{font-size:12px;color:#bfc2c9}
+@keyframes chickHop{from{transform:translateY(4px) rotate(-5deg)}to{transform:translateY(-12px) rotate(5deg)}}
+@keyframes loadingBar{from{transform:translateX(-110%)}to{transform:translateX(390%)}}
+.owner-settings{margin-top:18px;border:1px solid #66551b;background:#211d10;border-radius:12px;padding:16px}
+.owner-settings h3{margin:0 0 8px;color:var(--yellow)}
+.owner-settings .field{margin-top:12px}
+@media(max-width:700px){header{position:static}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:22px}.panel{padding:16px}.themes{grid-template-columns:1fr}.event{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body class="theme1">
+<div id="splash" class="splash" aria-label="Cargando Pollito Pio">
+ <div class="splash-chick">🐤</div>
+ <div class="splash-title">POLLITO PIO VTC</div>
+ <div class="splash-ring"></div>
+ <div class="splash-sub">Preparando el programador de convoys...</div>
+</div>
+<header>
+ <div class="brand"><div class="logo" id="brandFallback">🐤</div><img id="brandLogo" class="brand-logo" alt="Logo de Pollito Pio VTC"><div><strong>POLLITO PIO VTC</strong><small>Programador de Convoys</small></div></div>
+ <div id="headerUser" class="hidden"><span id="userLabel" style="color:#ddd;margin-right:10px"></span><button class="secondary" onclick="logout()">Cerrar sesión</button></div>
+</header>
+<main>
+ <section id="auth" class="auth-wrap">
+  <div class="hero"><div class="eyebrow">HERRAMIENTA DE ORGANIZACIÓN</div><h1>Programador de Convoys</h1><p>Organiza tus eventos de TruckersMP y prepara anuncios listos para Discord.</p></div>
+  <div class="panel">
+   <div class="tabs"><button class="tab active" id="loginTab" onclick="showAuth('login')">Iniciar sesión</button><button class="tab" id="registerTab" onclick="showAuth('register')">Crear usuario</button></div>
+   <form id="authForm">
+    <div class="field"><label for="authUser">Usuario</label><input id="authUser" autocomplete="username" required minlength="3" placeholder="Tu usuario"></div>
+    <div class="field" style="margin-top:13px"><label for="authPass">Contraseña</label><input id="authPass" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo 6 caracteres"></div>
+    <div id="authMsg" class="hint" style="margin-top:12px">Si es tu primera vez, crea una cuenta.</div>
+    <div class="actions"><button class="btn" id="authSubmit" type="submit">Entrar</button></div>
+   </form>
+   <div class="notice">Aviso: esta versión guarda las cuentas y los convoys en este navegador. Es ideal para uso local o pruebas; no es un sistema seguro multiusuario para publicar en internet.</div>
+  </div>
+ </section>
+
+ <section id="app" class="hidden">
+  <div class="hero"><div class="eyebrow">POLLITO PIO VTC · TRUCKERSMP</div><h1>Centro de programación de convoys</h1><p>Completa los datos del evento, selecciona un fondo y genera automáticamente el comunicado para Discord.</p></div>
+  <div class="tabs">
+   <button class="tab active" data-page="create" onclick="page('create')">＋ Crear convoy</button>
+   <button class="tab" data-page="saved" onclick="page('saved')">▤ Convoys guardados</button>
+  </div>
+  <section id="createPage" class="panel">
+   <h2>1. Diseño del programa</h2>
+   <div class="themes">
+    <button type="button" class="theme t1 selected" data-theme="theme1" onclick="setTheme('theme1',this)"><span>🌙 Noche · Carretera</span></button>
+    <button type="button" class="theme t2" data-theme="theme2" onclick="setTheme('theme2',this)"><span>🌅 Atardecer · Ruta</span></button>
+    <button type="button" class="theme t3" data-theme="theme3" onclick="setTheme('theme3',this)"><span>🌧️ Lluvia · Ciudad</span></button>
+   </div>
+   <h2 style="margin-top:25px">2. Información del convoy</h2>
+   <div class="editor-layout">
+   <form id="convoyForm">
+    <div class="grid">
+     <div class="field full"><label for="title">Nombre del convoy</label><input id="title" required placeholder="Ej. Convoy interno Pollito Pio"></div>
+     <div class="field"><label for="date">Fecha <span class="hint">(opcional)</span></label><input id="date" type="date"></div>
+     <div class="field"><label for="time">Hora de salida <span class="hint">(opcional)</span></label><input id="time" type="time"></div>
+     <div class="field"><label for="game">Juego</label><select id="game"><option>Euro Truck Simulator 2</option><option>American Truck Simulator</option></select></div>
+     <div class="field"><label for="server">Servidor de convoy</label><select id="server"><option value="">Seleccionar servidor</option><option>Simulation 1</option><option>Simulation 2</option><option>US Simulation</option><option>Arcade</option><option>HaulMP Europe 1</option></select></div>
+     <div class="field"><label for="dlc">DLC</label><input id="dlc" placeholder="Ej. Going East!, Iberia o Ninguno"></div>
+     <div class="field full"><label for="eventLink">Enlace del evento TruckersMP</label>
+      <div class="import-row"><input id="eventLink" type="url" placeholder="https://truckersmp.com/events/..." style="flex:1;min-width:240px"><button type="button" class="secondary" id="importEventBtn">↻ Cargar información</button></div>
+      <div id="importStatus" class="import-status">Pega el enlace del evento y pulsa «Cargar información» para completar los datos disponibles.</div></div>
+     <div class="field"><label for="departure">Salida</label><input id="departure" placeholder="Ciudad y empresa"></div>
+     <div class="field"><label for="slot">Slot <span class="hint">(opcional)</span></label><input id="slot" placeholder="Número o ubicación del slot (opcional)"></div>
+     <div class="field"><label for="parking">Lugar de estacionamiento</label><input id="parking" placeholder="Ciudad / empresa"></div>
+     <div class="field"><label for="destination">Destino</label><input id="destination" placeholder="Ciudad de destino"></div>
+     <div class="field"><label for="company">Empresa de destino</label><input id="company" placeholder="Nombre de la empresa"></div>
+     <div class="field"><label for="truck">Camión a utilizar</label><input id="truck" value="Cualquiera con la pintura oficial de la empresa, Duelist"></div>
+     <div class="field"><label for="trailer">Tráiler</label><input id="trailer" value="Refrigerado o tautliner con la pintura oficial de la empresa"></div>
+     <div class="field full"><label for="cargo">Carga</label><input id="cargo" value="Plantas Jóvenes o Flores cortadas"></div>
+    </div>
+    <div class="actions"><button type="submit" class="btn">Generar anuncio</button><button type="button" class="secondary" onclick="resetForm()">Limpiar campos</button></div>
+   </form>
+   <aside id="previewArea" class="preview-side">
+    <h2>3. Vista previa del anuncio</h2>
+    <p class="hint">Esta plantilla se actualiza automáticamente mientras completas los campos. Revísala aquí antes de copiarla.</p>
+    <div class="preview-brand"><img id="previewVtcLogo" alt="Logo VTC" src="https://truckersmp.com/assets/img/logo.png" onerror="this.style.display='none'"><div><strong id="previewVtcName">Pollito Pio VTC</strong><span class="hint">Información de Convoy</span></div></div>
+    <div id="preview" class="output"></div>
+    <div class="actions"><button class="btn" type="button" onclick="copyAnnouncement()">Copiar anuncio</button><button class="secondary" type="button" onclick="saveConvoy()">Guardar convoy</button></div>
+    <div id="copyMsg" class="hint" style="margin-top:10px"></div>
+   </aside>
+   </div>
+  </section>
+  <section id="savedPage" class="panel hidden">
+   <h2>Convoys guardados</h2><p class="hint">Los eventos se guardan en este navegador y quedan asociados a tu usuario.</p>
+   <div id="eventList" class="event-list"></div>
+  </section>
+  <section id="ownerSettings" class="owner-settings hidden">
+   <h3>⚙️ Configuración exclusiva del dueño</h3>
+   <p class="hint">Solo el dueño de esta instalación puede cambiar el sonido que se reproduce al iniciar sesión. Los demás usuarios no verán esta opción.</p>
+   <div class="field"><label for="loginMusic">Sonido de bienvenida (archivo de audio)</label><input id="loginMusic" type="file" accept="audio/*"><span class="hint">Carga un archivo MP3, WAV u otro formato de audio compatible (máximo 3 MB).</span><span id="musicMsg" class="hint"></span></div>
+   <div class="actions"><button type="button" class="secondary" id="removeMusic">Quitar sonido</button></div>
+  </section>
+  <div class="footer">Pollito Pio VTC · Juntos somos más que uno en ruta.</div>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let authMode='login', currentUser=null, selectedTheme='theme1', currentDraft=null, currentVtcLogo='';
+let loginAudioData=localStorage.getItem('ppvtc_login_audio')||'';
+const loginAudio=new Audio(); loginAudio.preload='auto';
+function getUsers(){return JSON.parse(localStorage.getItem('ppvtc_users')||'{}')}
+function getEvents(){return JSON.parse(localStorage.getItem('ppvtc_events')||'{}')}
+function getOwner(){let owner=localStorage.getItem('ppvtc_owner');if(!owner){const users=getUsers();const names=Object.keys(users);if(names.length){owner=names[0];localStorage.setItem('ppvtc_owner',owner);}}return owner}
+function configureOwnerPanel(){const isOwner=currentUser===getOwner();$('ownerSettings').classList.toggle('hidden',!isOwner);if(isOwner)$('musicMsg').textContent=loginAudioData?'Hay un sonido de bienvenida configurado.':'Todavía no hay un sonido configurado.'}
+function playWelcomeSound(){loginAudioData=localStorage.getItem('ppvtc_login_audio')||'';if(loginAudioData){loginAudio.src=loginAudioData;loginAudio.currentTime=0;loginAudio.play().catch(()=>{});}}
+function showAuth(mode){authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('registerTab').classList.toggle('active',mode==='register');$('authSubmit').textContent=mode==='login'?'Entrar':'Crear cuenta';$('authMsg').textContent=mode==='login'?'Ingresa con tu cuenta.':'Elige un usuario y una contraseña de al menos 6 caracteres.';$('authPass').autocomplete=mode==='login'?'current-password':'new-password'}
+$('authForm').addEventListener('submit',e=>{e.preventDefault();let u=$('authUser').value.trim(),p=$('authPass').value;let users=getUsers();if(authMode==='register'){if(users[u])return authMessage('Ese usuario ya existe.','error');users[u]={password:p};localStorage.setItem('ppvtc_users',JSON.stringify(users));if(!localStorage.getItem('ppvtc_owner'))localStorage.setItem('ppvtc_owner',u);login(u)}else{if(!users[u]||users[u].password!==p)return authMessage('Usuario o contraseña incorrectos.','error');login(u)}});
+function authMessage(t,c){$('authMsg').textContent=t;$('authMsg').className=c}
+function login(u){currentUser=u;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('headerUser').classList.remove('hidden');$('userLabel').textContent='Usuario: '+u;configureOwnerPanel();renderEvents();playWelcomeSound()}
+$('loginMusic').addEventListener('change',e=>{if(currentUser!==getOwner())return;const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('audio/')){$('musicMsg').textContent='Selecciona un archivo de audio válido.';return;}if(file.size>3*1024*1024){$('musicMsg').textContent='El archivo supera 3 MB. Elige uno más liviano.';return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem('ppvtc_login_audio',reader.result);loginAudioData=reader.result;$('musicMsg').textContent='Sonido guardado. Se reproducirá al iniciar sesión.';$('musicMsg').className='hint success';}catch(err){$('musicMsg').textContent='No se pudo guardar el audio. Prueba con un archivo más pequeño.';}};reader.readAsDataURL(file);});
+$('removeMusic').addEventListener('click',()=>{if(currentUser!==getOwner())return;localStorage.removeItem('ppvtc_login_audio');loginAudioData='';loginAudio.pause();$('loginMusic').value='';$('musicMsg').textContent='Sonido eliminado.';$('musicMsg').className='hint success';});
+
+function logout(){currentUser=null;$('ownerSettings').classList.add('hidden');$('app').classList.add('hidden');$('headerUser').classList.add('hidden');$('auth').classList.remove('hidden');$('authPass').value='';showAuth('login')}
+function page(p){$('createPage').classList.toggle('hidden',p!=='create');$('savedPage').classList.toggle('hidden',p!=='saved');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='saved')renderEvents()}
+function setTheme(theme,el){selectedTheme=theme;document.body.className=theme;document.querySelectorAll('.theme').forEach(x=>x.classList.toggle('selected',x===el))}
+function val(id){return $(id).value.trim()}
+function safeLink(url,label){return url?`[${label}](${url})`:label}
+function makeAnnouncement(d){
+ const dateText=d.date?new Date(d.date+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}):'';
+ const link=d.eventLink?safeLink(d.eventLink,'Evento del TruckersMP'):'[Evento del TruckersMP](Aqui el link del evento del TruckersMP)';
+ const truckLink=safeLink('https://i.postimg.cc/SQ1DD7Z2/Captura-de-pantalla-2026-04-25-015145.png',d.truck||'Cualquiera con la pintura oficial de la empresa, Duelist');
+ const trailerLink=safeLink('https://i.postimg.cc/1RWsB2hV/Captura-de-pantalla-2026-04-28-022520.png',d.trailer||'Refrigerado o tautliner con la pintura oficial de la empresa');
+ const dateLine=d.date?`📅 Fecha: ${dateText}\n`:'';
+ const timeLine=d.time?`🕒 Hora: ${d.time}\n`:'';
+ const slotLine=d.slot?`🚩 Slot: ${d.slot}\n`:'';
+ return `📢 **Información de Convoy**\n\n✅ Uso del canal de voz de Discord obligatorio para una buena comunicación.\n✅ Mantener distancia y respetar las reglas del TruckersMP.\n⚠️ ${link}\n\n${dateLine}${timeLine}${dateLine||timeLine?'\n':''}🚛 Juego: ${d.game||'Euro Truck Simulator 2'}\n🚦 Servidor de convoy: ${d.server||'Por seleccionar'}\n❗ DLC: ${d.dlc||'Por confirmar'}\n🐤 Salida: ${d.departure||'Por confirmar'}\n${slotLine}🐤 Lugar estacionar: ${d.parking||'Por confirmar'}\n🐤 Destino: ${d.destination||'Por confirmar'}${d.company?' , '+d.company:''}\n🚚 Camión a utilizar: ${truckLink}\n🚚 Tráiler: ${trailerLink}\n⚙️ Carga: ${d.cargo||'Plantas Jóvenes o Flores cortadas'}`;
+}
+function collect(){return {title:val('title'),date:val('date'),time:val('time'),game:val('game'),server:val('server'),dlc:val('dlc'),eventLink:val('eventLink'),departure:val('departure'),slot:val('slot'),parking:val('parking'),destination:val('destination'),company:val('company'),truck:val('truck'),trailer:val('trailer'),cargo:val('cargo'),theme:selectedTheme}}
+function updatePreview(){currentDraft=collect();$('preview').textContent=makeAnnouncement(currentDraft);if(currentVtcLogo){$('previewVtcLogo').src=currentVtcLogo;$('previewVtcLogo').style.display='block';$('brandLogo').src=currentVtcLogo;$('brandLogo').style.display='block';$('brandFallback').style.display='none';}else{$('previewVtcLogo').style.display='none';}}
+
+const TRUCKERSMP_API_PROXY = 'https://pollito-pio-api.mauri-tmp.workers.dev';
+
+async function fetchTruckersMP(path){
+ const response = await fetch(`${TRUCKERSMP_API_PROXY}${path}`, {
+  method: 'GET',
+  headers: { 'Accept': 'application/json' }
+ });
+ const body = await response.text();
+ if(!response.ok) throw new Error(`El intermediario respondió ${response.status}.`);
+ // TruckersMP puede devolver una página HTML de protección en lugar de JSON.
+ if(/<\s*!doctype\s+html|<\s*html[\s>]/i.test(body.slice(0,1000))){
+  throw new Error('Cloudflare recibió una página HTML de protección de TruckersMP en vez de JSON. El Worker ya está conectado, pero TruckersMP está bloqueando la petición del servidor.');
+ }
+ try { return JSON.parse(body); }
+ catch(e) { throw new Error('La respuesta del intermediario no es JSON válido.'); }
+}
+
+function eventIdFromUrl(raw){
+ try{const u=new URL(raw);if(!/(^|\.)truckersmp\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\/events\/(\d+)/i);return m?m[1]:null;}catch(e){return null;}
+}
+function pick(...values){for(const v of values){if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';}
+function nestedText(obj,...paths){for(const path of paths){let v=obj;for(const key of path.split('.'))v=v?.[key];if(v!==undefined&&v!==null&&String(v).trim()!=='')return typeof v==='object'?(v.name||v.location||v.value||''):v;}return '';}
+function toDateAndTime(value){
+ if(!value)return {};
+ const dt=new Date(value);if(Number.isNaN(dt.getTime()))return {};
+ const pad=n=>String(n).padStart(2,'0');
+ return {date:`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`,time:`${pad(dt.getHours())}:${pad(dt.getMinutes())}`};
+}
+async function importTruckersMPEvent(){
+ const link=val('eventLink'),id=eventIdFromUrl(link);
+ if(!id){$('importStatus').textContent='Introduce un enlace válido de un evento de truckersmp.com.';$('importStatus').className='import-status error';return;}
+ const btn=$('importEventBtn');btn.disabled=true;btn.textContent='Cargando...';$('importStatus').textContent='Conectando con la API pública de TruckersMP...';$('importStatus').className='import-status';
+ try{
+  const payload=await fetchTruckersMP(`/events/${encodeURIComponent(id)}`);
+  if(payload.error||!payload.response)throw new Error(payload.descriptor||'No se encontró el evento.');
+  const ev=payload.response;
+  const vtc=ev.vtc||{};
+  const start=pick(ev.start_at,ev.startAt,ev.start_time,ev.startTime,ev.date,ev.datetime);
+  const dt=toDateAndTime(start);
+  const game=pick(ev.game,ev.game_name,ev.gameName);
+  const server=pick(ev.server?.name,ev.server_name,ev.server);
+  const dlcs=Array.isArray(ev.dlcs)?ev.dlcs.map(x=>typeof x==='string'?x:(x.name||x.title||'')).filter(Boolean).join(', '):pick(ev.dlcs,ev.dlc);
+  const departure=pick(nestedText(ev,'departure.location'),nestedText(ev,'departure.city'),ev.departure_location,ev.departure);
+  const departureCompany=pick(nestedText(ev,'departure.company'),ev.departure_company);
+  const destination=pick(nestedText(ev,'arrive.location'),nestedText(ev,'arrive.city'),nestedText(ev,'destination.location'),ev.arrive_location,ev.destination);
+  const destinationCompany=pick(nestedText(ev,'arrive.company'),nestedText(ev,'destination.company'),ev.arrive_company);
+  const name=pick(ev.name,ev.title);
+  if(name)$('title').value=name;
+  if(dt.date)$('date').value=dt.date;
+  if(dt.time)$('time').value=dt.time;
+  if(game){const g=game.toLowerCase().includes('american')?'American Truck Simulator':'Euro Truck Simulator 2';$('game').value=g;}
+  if(server){const s=String(server).toLowerCase();const opts=[...$('server').options];const match=opts.find(o=>o.value.toLowerCase()===s||o.text.toLowerCase()===s);if(match)$('server').value=match.value;else $('server').value=server;}
+  if(dlcs)$('dlc').value=dlcs;
+  if(departure)$('departure').value=departureCompany?`${departure} · ${departureCompany}`:departure;
+  if(destination)$('destination').value=destination;
+  if(destinationCompany)$('company').value=destinationCompany;
+  // Load the VTC logo from the event payload or the public VTC profile endpoint.
+  let logo=pick(vtc.logo,vtc.logo_url,vtc.logoUrl,vtc.image,vtc.image_url);
+  if(!logo&&vtc.id){
+   try{const vp=await fetchTruckersMP(`/vtc/${encodeURIComponent(vtc.id)}`);const vd=vp.response||{};logo=pick(vd.logo,vd.logo_url,vd.logoUrl,vd.image,vd.image_url,vd.logo_image); }
+   catch(e){}
+  }
+  if(logo){currentVtcLogo=logo;$('previewVtcLogo').src=logo;$('previewVtcLogo').style.display='block';$('brandLogo').src=logo;$('brandLogo').style.display='block';$('brandFallback').style.display='none';}
+  if(vtc.name)$('previewVtcName').textContent=vtc.name;
+  updatePreview();
+  const missing=['Slot','Lugar de estacionamiento','Camión','Tráiler','Carga'].filter(x=>!({Slot:val('slot'),'Lugar de estacionamiento':val('parking'),Camión:val('truck'),Tráiler:val('trailer'),Carga:val('cargo')}[x]));
+  $('importStatus').textContent=`Información del evento ${id} cargada. ${missing.length?'Completa manualmente: '+missing.join(', ')+'.':'Revisa los datos importados.'}`;
+  $('importStatus').className='import-status success';
+ }catch(err){
+  $('importStatus').textContent=`No se pudo importar automáticamente: ${err.message} Si abriste el archivo localmente, el navegador podría bloquear la conexión (CORS).`;
+  $('importStatus').className='import-status error';
+ }finally{btn.disabled=false;btn.textContent='↻ Cargar información';}
+}
+$('importEventBtn').addEventListener('click',importTruckersMPEvent);
+
+$('convoyForm').addEventListener('input',updatePreview);$('convoyForm').addEventListener('change',updatePreview);
+$('convoyForm').addEventListener('submit',e=>{e.preventDefault();updatePreview();$('copyMsg').textContent='Vista previa actualizada. Puedes copiar o guardar el anuncio.';$('copyMsg').className='hint success'});
+async function copyAnnouncement(){if(!currentDraft)return;try{await navigator.clipboard.writeText(makeAnnouncement(currentDraft));$('copyMsg').textContent='¡Anuncio copiado! Ya puedes pegarlo en Discord.';$('copyMsg').className='hint success'}catch(e){$('copyMsg').textContent='No se pudo copiar automáticamente. Selecciona y copia el texto del anuncio.';$('copyMsg').className='hint error'}}
+function saveConvoy(){if(!currentDraft)return;let all=getEvents();if(!all[currentUser])all[currentUser]=[];all[currentUser].unshift({...currentDraft,id:Date.now()});localStorage.setItem('ppvtc_events',JSON.stringify(all));$('copyMsg').textContent='Convoy guardado correctamente.';$('copyMsg').className='hint success';renderEvents()}
+function renderEvents(){let all=getEvents(),items=all[currentUser]||[];let box=$('eventList');box.innerHTML='';if(!items.length){box.innerHTML='<p class="hint">Todavía no tienes convoys guardados.</p>';return}items.forEach(ev=>{let div=document.createElement('div');div.className='event';let info=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=ev.title||'Convoy sin título';p.textContent=(ev.date||'Sin fecha')+' · '+(ev.time||'Sin hora')+' · '+(ev.departure||'Salida por confirmar')+' → '+(ev.destination||'Destino por confirmar');info.append(h,p);let actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';let load=document.createElement('button');load.className='secondary';load.textContent='Cargar';load.onclick=()=>loadEvent(ev);let del=document.createElement('button');del.className='danger';del.textContent='Eliminar';del.onclick=()=>deleteEvent(ev.id);actions.append(load,del);div.append(info,actions);box.append(div)})}
+function loadEvent(ev){page('create');for(let k of Object.keys(ev)){if($(k))$(k).value=ev[k]||''}setTheme(ev.theme||'theme1',document.querySelector(`[data-theme="${ev.theme||'theme1'}"]`));currentDraft={...ev};$('preview').textContent=makeAnnouncement(currentDraft);$('previewArea').classList.remove('hidden')}
+function deleteEvent(id){if(!confirm('¿Eliminar este convoy guardado?'))return;let all=getEvents();all[currentUser]=(all[currentUser]||[]).filter(e=>e.id!==id);localStorage.setItem('ppvtc_events',JSON.stringify(all));renderEvents()}
+function resetForm(){$('convoyForm').reset();currentDraft=collect();$('preview').textContent=makeAnnouncement(currentDraft);$('copyMsg').textContent='';}
+updatePreview();
+window.addEventListener('load',()=>{setTimeout(()=>{$('splash').classList.add('done');},1600);});
+</script>
+</body>
+</html>

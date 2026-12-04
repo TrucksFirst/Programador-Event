@@ -163,6 +163,23 @@ function makeAnnouncement(d){
 function collect(){return {title:val('title'),date:val('date'),time:val('time'),game:val('game'),server:val('server'),dlc:val('dlc'),eventLink:val('eventLink'),departure:val('departure'),slot:val('slot'),parking:val('parking'),destination:val('destination'),company:val('company'),truck:val('truck'),trailer:val('trailer'),cargo:val('cargo'),theme:selectedTheme}}
 function updatePreview(){currentDraft=collect();$('preview').textContent=makeAnnouncement(currentDraft);if(currentVtcLogo){$('previewVtcLogo').src=currentVtcLogo;$('previewVtcLogo').style.display='block';$('brandLogo').src=currentVtcLogo;$('brandLogo').style.display='block';$('brandFallback').style.display='none';}else{$('previewVtcLogo').style.display='none';}}
 
+const TRUCKERSMP_API_PROXY = 'https://pollito-pio-api.mauri-tmp.workers.dev';
+
+async function fetchTruckersMP(path){
+ const response = await fetch(`${TRUCKERSMP_API_PROXY}${path}`, {
+  method: 'GET',
+  headers: { 'Accept': 'application/json' }
+ });
+ const body = await response.text();
+ if(!response.ok) throw new Error(`El intermediario respondió ${response.status}.`);
+ // TruckersMP puede devolver una página HTML de protección en lugar de JSON.
+ if(/<\s*!doctype\s+html|<\s*html[\s>]/i.test(body.slice(0,1000))){
+  throw new Error('Cloudflare recibió una página HTML de protección de TruckersMP en vez de JSON. El Worker ya está conectado, pero TruckersMP está bloqueando la petición del servidor.');
+ }
+ try { return JSON.parse(body); }
+ catch(e) { throw new Error('La respuesta del intermediario no es JSON válido.'); }
+}
+
 function eventIdFromUrl(raw){
  try{const u=new URL(raw);if(!/(^|\.)truckersmp\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\/events\/(\d+)/i);return m?m[1]:null;}catch(e){return null;}
 }
@@ -179,9 +196,7 @@ async function importTruckersMPEvent(){
  if(!id){$('importStatus').textContent='Introduce un enlace válido de un evento de truckersmp.com.';$('importStatus').className='import-status error';return;}
  const btn=$('importEventBtn');btn.disabled=true;btn.textContent='Cargando...';$('importStatus').textContent='Conectando con la API pública de TruckersMP...';$('importStatus').className='import-status';
  try{
-  const res=await fetch(`https://api.truckersmp.com/v2/events/${encodeURIComponent(id)}`);
-  if(!res.ok)throw new Error(`La API respondió ${res.status}.`);
-  const payload=await res.json();
+  const payload=await fetchTruckersMP(`/events/${encodeURIComponent(id)}`);
   if(payload.error||!payload.response)throw new Error(payload.descriptor||'No se encontró el evento.');
   const ev=payload.response;
   const vtc=ev.vtc||{};
@@ -207,7 +222,7 @@ async function importTruckersMPEvent(){
   // Load the VTC logo from the event payload or the public VTC profile endpoint.
   let logo=pick(vtc.logo,vtc.logo_url,vtc.logoUrl,vtc.image,vtc.image_url);
   if(!logo&&vtc.id){
-   try{const vr=await fetch(`https://api.truckersmp.com/v2/vtc/${vtc.id}`);if(vr.ok){const vp=await vr.json();const vd=vp.response||{};logo=pick(vd.logo,vd.logo_url,vd.logoUrl,vd.image,vd.image_url,vd.logo_image);}}
+   try{const vp=await fetchTruckersMP(`/vtc/${encodeURIComponent(vtc.id)}`);const vd=vp.response||{};logo=pick(vd.logo,vd.logo_url,vd.logoUrl,vd.image,vd.image_url,vd.logo_image); }
    catch(e){}
   }
   if(logo){currentVtcLogo=logo;$('previewVtcLogo').src=logo;$('previewVtcLogo').style.display='block';$('brandLogo').src=logo;$('brandLogo').style.display='block';$('brandFallback').style.display='none';}
